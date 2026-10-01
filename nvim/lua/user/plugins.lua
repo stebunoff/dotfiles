@@ -122,6 +122,16 @@ use({
     require('user/plugins/telescope')
   end,
 })
+
+-- Imports
+use {
+  "piersolenski/import.nvim",
+  requires = "nvim-telescope/telescope.nvim",
+  config = function()
+    require('user/plugins/telescope-import')
+  end,
+}
+
 -- File tree sidebar
 use({
   'kyazdani42/nvim-tree.lua',
