@@ -5,6 +5,7 @@ local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
 none_ls.setup({
     temp_dir = '/tmp',
     sources = {
+      none_ls.builtins.formatting.fantomas,
       eslint_diag.with({
           condition = function(utils)
             return utils.root_has_file({ '.eslintrc.js', 'eslint.config.mjs' })

@@ -7,11 +7,36 @@ require('mason-lspconfig').setup({
     'intelephense',
     "tailwindcss",
     "jsonls",
-    "lua_ls"
+    "lua_ls",
+    "pyright",
+    "html",
+    "cssls",
+    "fsautocomplete",
   }
 })
 
 local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
+
+-- Python
+vim.lsp.config("pyright", {
+  capabilities = capabilities,
+})
+
+-- HTML
+vim.lsp.config("html", {
+  capabilities = capabilities,
+  filetypes = { "html", "templ", "htmldjango" },
+})
+
+-- CSS / SCSS / Less
+vim.lsp.config("cssls", {
+  capabilities = capabilities,
+  filetypes = {
+    "css",
+    "scss",
+    "less",
+  },
+})
 
 -- PHP
 vim.lsp.config("intelephense", {
@@ -26,59 +51,92 @@ vim.lsp.config("intelephense", {
 })
 
 vim.lsp.config("vtsls", {
-    capabilities = capabilities,
-    init_options = {
-      plugins = {
-        {
-          name = "@vue/typescript-plugin",
-          location = "/usr/local/lib/node_modules/@vue/typescript-plugin",
-          languages = { "javascript", "typescript", "vue" },
-        },
+  capabilities = capabilities,
+  init_options = {
+    plugins = {
+      {
+        name = "@vue/typescript-plugin",
+        location = "/usr/local/lib/node_modules/@vue/typescript-plugin",
+        languages = { "javascript", "typescript", "vue" },
       },
     },
-    filetypes = {
-      "javascript",
-      "javascriptreact",
-      "javascript.jsx",
-      "typescript",
-      "typescriptreact",
-      "typescript.tsx",
-      "vue"
-    },
+  },
+  filetypes = {
+    "javascript",
+    "javascriptreact",
+    "javascript.jsx",
+    "typescript",
+    "typescriptreact",
+    "typescript.tsx",
+    "vue"
+  },
 })
 
 -- Tailwind CSS
 vim.lsp.config("tailwindcss", {
-    capabilities = capabilities,
-  })
+  capabilities = capabilities,
+})
 
 -- JSON
 vim.lsp.config("jsonls", {
-    capabilities = capabilities,
-    settings = {
-      json = {
-        schemas = require('schemastore').json.schemas(),
-      },
+  capabilities = capabilities,
+  settings = {
+    json = {
+      schemas = require('schemastore').json.schemas(),
     },
+  },
 })
 
 -- Lua
 vim.lsp.config("lua_ls", {
-    settings = {
-      Lua = {
-        runtime = { version = 'LuaJIT' },
-        workspace = {
-          checkThirdParty = false,
-          library = {
-            '${3rd}/luv/library',
-            unpack(vim.api.nvim_get_runtime_file('', true)),
-          },
-        }
+  settings = {
+    Lua = {
+      runtime = { version = 'LuaJIT' },
+      workspace = {
+        checkThirdParty = false,
+        library = {
+          '${3rd}/luv/library',
+          unpack(vim.api.nvim_get_runtime_file('', true)),
+        },
       }
     }
-  })
+  }
+})
 
-vim.lsp.enable({ "vue_ls", "vtsls", "intelephense", "tailwindcss", "jsonls", "lua_ls" })
+-- F#
+vim.g.filetype_fs = "fsharp"
+
+vim.lsp.config("fsautocomplete", {
+  capabilities = capabilities,
+  cmd = { "fsautocomplete", "--adaptive-lsp-server-enabled" },
+  settings = {
+    -- Additional analyzers
+    FSharp = {
+      -- Code analysis
+      UnnecessaryParenthesesAnalyzer = true,
+
+      -- Code generation
+      UnionCaseStubGeneration = true,
+      RecordStubGeneration = true,
+      InterfaceStubGeneration = true,
+
+      ResolveNamespaces = true,
+    },
+  },
+})
+
+vim.lsp.enable({
+  "vue_ls",
+  "vtsls",
+  "intelephense",
+  "tailwindcss",
+  "jsonls",
+  "lua_ls",
+  "pyright",
+  "html",
+  "cssls",
+  "fsautocomplete",
+})
 
 -- Keymaps
 vim.keymap.set('n', '<Leader>d', '<cmd>lua vim.diagnostic.open_float()<CR>')
