@@ -35,3 +35,63 @@ vim.keymap.set('n', '<A-j>', ':move .+1<CR>==')
 vim.keymap.set('n', '<A-k>', ':move .-2<CR>==')
 vim.keymap.set('v', '<A-j>', ":move '>+1<CR>gv=gv")
 vim.keymap.set('v', '<A-k>', ":move '<-2<CR>gv=gv")
+
+vim.keymap.set("n", "<leader>ac", function()
+  local node = vim.treesitter.get_node()
+
+  if not node then
+    vim.notify("Treesitter node not found", vim.log.levels.WARN)
+    return
+  end
+
+  -- Поднимаемся вверх до HTML element
+  while node and node:type() ~= "element" do
+    node = node:parent()
+  end
+
+  if not node then
+    vim.notify("HTML element not found", vim.log.levels.WARN)
+    return
+  end
+
+  -- Ищем start_tag внутри element
+  local start_tag
+
+  for child in node:iter_children() do
+    if child:type() == "start_tag" or child:type() == "self_closing_tag" then
+      start_tag = child
+      break
+    end
+  end
+
+  if not start_tag then
+    vim.notify("Opening tag not found", vim.log.levels.WARN)
+    return
+  end
+
+  local start_row, _, end_row, end_col = start_tag:range()
+
+  -- Для обычного HTML-тега конец start_tag — после `>`,
+  -- поэтому вставляем перед `>`.
+  local insert_row = end_row
+  local insert_col = end_col - 1
+
+  vim.api.nvim_buf_set_text(
+    0,
+    insert_row,
+    insert_col,
+    insert_row,
+    insert_col,
+    { ' class=""' }
+  )
+
+  -- Курсор внутрь ""
+  vim.api.nvim_win_set_cursor(0, {
+    insert_row + 1,
+    insert_col + 8,
+  })
+
+  vim.cmd("startinsert")
+end, {
+  desc = "Add class to current HTML element",
+})
