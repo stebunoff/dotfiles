@@ -293,6 +293,26 @@ use({
     end,
   })
 
+-- Emmet for HTML
+use {
+    'mattn/emmet-vim',
+    ft = { 'html' }
+}
+
+-- Efficient work with tags
+use {
+    "windwp/nvim-ts-autotag",
+    config = function()
+        require("nvim-ts-autotag").setup({
+            opts = {
+                enable_close = true,
+                enable_rename = true,
+                enable_close_on_slash = false,
+            },
+        })
+    end,
+}
+
 -- Automatically set up your configuration after cloning packer.nvim
 -- Put this at the end after all plugins
 if packer_bootstrap then
