@@ -313,6 +313,19 @@ use {
     end,
 }
 
+use {
+    "olimorris/codecompanion.nvim",
+
+    requires = {
+        "nvim-lua/plenary.nvim",
+        "nvim-treesitter/nvim-treesitter",
+    },
+
+    config = function()
+        require("user/plugins/codecompanion")
+    end,
+}
+
 -- Automatically set up your configuration after cloning packer.nvim
 -- Put this at the end after all plugins
 if packer_bootstrap then
