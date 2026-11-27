@@ -105,7 +105,8 @@ use({
 use({
   'sickill/vim-pasta',
   config = function()
-    vim.g.pasta_disabled_filetypes = { 'fugitive' }
+    -- Keep vim-pasta from replacing Neogit's push mappings.
+    vim.g.pasta_disabled_filetypes = { 'fugitive', 'NeogitStatus', 'NeogitPopup' }
   end,
 })
 
