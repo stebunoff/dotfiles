@@ -155,15 +155,65 @@ vim.keymap.set('n', 'gr', ':Telescope lsp_references<CR>')
 vim.keymap.set('n', 'K', '<cmd>lua vim.lsp.buf.hover()<CR>')
 vim.keymap.set('n', '<Leader>rn', '<cmd>lua vim.lsp.buf.rename()<CR>')
 vim.keymap.set("n", "fo", function()
-vim.lsp.buf.format({
-  filter = function(client)
-    if vim.bo.filetype == "fsharp" then
-      return client.name == "null-ls"
+  if vim.bo.filetype == "cs" then
+    local current_file = vim.api.nvim_buf_get_name(0)
+    if current_file == "" then
+      vim.notify("The current C# buffer has no file path", vim.log.levels.ERROR)
+      return
+    end
+    current_file = vim.fn.fnamemodify(current_file, ":p")
+
+    local projects = vim.fs.find(function(name)
+      return name:match("%.csproj$") ~= nil
+    end, {
+      path = vim.fs.dirname(current_file),
+      upward = true,
+      limit = 1,
+    })
+    local project_file = projects[1]
+
+    if not project_file then
+      vim.notify("No .csproj found for the current C# file", vim.log.levels.ERROR)
+      return
     end
 
-    return true
-  end,
-})
+    local project_dir = vim.fs.dirname(project_file)
+    local include_file = vim.fs.relpath(project_dir, current_file)
+    if not include_file then
+      vim.notify("Could not make the current file path relative to its .csproj", vim.log.levels.ERROR)
+      return
+    end
+
+    vim.cmd("update")
+    local result = vim.system({
+      "dotnet",
+      "format",
+      project_file,
+      "--include",
+      include_file,
+    }, {
+      cwd = project_dir,
+      text = true,
+    }):wait()
+
+    vim.cmd("checktime")
+
+    if result.code ~= 0 then
+      local output = vim.trim((result.stderr or "") .. "\n" .. (result.stdout or ""))
+      vim.notify(output ~= "" and output or "dotnet format failed", vim.log.levels.ERROR)
+    end
+    return
+  end
+
+  vim.lsp.buf.format({
+    filter = function(client)
+      if vim.bo.filetype == "fsharp" then
+        return client.name == "null-ls"
+      end
+
+      return true
+    end,
+  })
 end)
 
 -- Diagnostic configuration
