@@ -103,6 +103,12 @@ vim.lsp.config("lua_ls", {
   }
 })
 
+-- C#
+vim.lsp.config("csharp_ls", {
+  capabilities = capabilities,
+  cmd = { vim.fn.expand("~/.dotnet/tools/csharp-ls") },
+})
+
 -- F#
 vim.g.filetype_fs = "fsharp"
 
@@ -136,6 +142,7 @@ vim.lsp.enable({
   "html",
   "cssls",
   "fsautocomplete",
+  "csharp_ls",
 })
 
 -- Keymaps
